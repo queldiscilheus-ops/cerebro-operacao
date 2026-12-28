@@ -284,8 +284,15 @@ function drawNeuralConnections() {
     const nx = nr.left - stageRect.left + nr.width / 2;
     const ny = nr.top - stageRect.top + nr.height / 2;
 
-    const dx = (nx - cx) * 0.45;
-    const d = `M ${cx} ${cy} C ${cx + dx} ${cy}, ${nx - dx} ${ny}, ${nx} ${ny}`;
+    let d;
+    if (node.dataset.slot === "bottom-center") {
+      const startY = coreRect.bottom - stageRect.top;
+      const endY = nr.top - stageRect.top;
+      d = `M ${cx} ${startY} L ${nx} ${endY}`;
+    } else {
+      const dx = (nx - cx) * 0.45;
+      d = `M ${cx} ${cy} C ${cx + dx} ${cy}, ${nx - dx} ${ny}, ${nx} ${ny}`;
+    }
 
     const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
     path.setAttribute("d", d);
