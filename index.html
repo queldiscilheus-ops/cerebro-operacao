@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#070b14" />
+  <title>Cérebro de Operação — Hub Central</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Fundo neural sutil -->
+  <div class="bg-ambient" aria-hidden="true">
+    <div class="bg-grid"></div>
+    <div class="bg-glow bg-glow--teal"></div>
+    <div class="bg-glow bg-glow--blue"></div>
+  </div>
+
+  <!-- TELA DE BLOQUEIO (LOCK SCREEN) -->
+  <section id="lock-screen" class="lock-screen" aria-label="Tela de bloqueio">
+    <div class="lock-card glass-panel">
+      <div class="lock-orb" aria-hidden="true">
+        <div class="lock-orb__ring"></div>
+        <div class="lock-orb__core">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+        </div>
+      </div>
+
+      <span class="badge-pill">SISTEMA PROTEGIDO • SHA-256</span>
+      <h1 class="lock-title">Cérebro de Operação</h1>
+      <p class="lock-subtitle">Insira a chave de acesso para inicializar o núcleo e visualizar os projetos conectados.</p>
+
+      <form id="lock-form" class="lock-form" autocomplete="off">
+        <div class="input-group">
+          <input
+            type="password"
+            id="password-input"
+            class="lock-input"
+            placeholder="Digite a senha de acesso..."
+            aria-label="Senha de acesso"
+            required
+            autofocus
+          />
+          <button
+            type="button"
+            id="toggle-password"
+            class="toggle-vis-btn"
+            aria-label="Mostrar ou ocultar senha"
+            title="Mostrar/ocultar senha"
+          >
+            <svg id="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+          </button>
+        </div>
+
+        <p id="lock-error" class="lock-error" role="alert" aria-live="polite"></p>
+
+        <button type="submit" class="btn-primary lock-submit">
+          <span>Inicializar Núcleo</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </button>
+      </form>
+
+      <p class="lock-footnote">Sessão local temporária • Nenhum dado sensível armazenado no código</p>
+    </div>
+  </section>
+
+  <!-- PAINEL PRINCIPAL -->
+  <div id="app-shell" class="app-shell hidden">
+    <header class="topbar glass-panel">
+      <div class="topbar__brand">
+        <span class="status-dot status-dot--pulse" aria-hidden="true"></span>
+        <div>
+          <span class="topbar__title">CÉREBRO DE OPERAÇÃO</span>
+          <span class="topbar__meta">HUB DE PROJETOS • BRAIN</span>
+        </div>
+      </div>
+
+      <div class="topbar__actions">
+        <div class="backup-pill" title="Data do último backup registrado">
+          <span class="backup-pill__label">Último Backup:</span>
+          <strong id="topbar-backup-date" class="mono">--/--/----</strong>
+          <button type="button" id="update-backup-btn" class="icon-mini-btn" title="Registrar backup de hoje">
+            ↻
+          </button>
+        </div>
+
+        <button type="button" id="lock-btn" class="btn-ghost btn-lock" title="Bloquear Painel">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+          <span>Bloquear Painel</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section id="neural-stage" class="neural-stage" aria-label="Mapa neural de projetos">
+        <!-- Camada SVG para conexões dinâmicas -->
+        <svg id="neural-svg" class="neural-svg" aria-hidden="true"></svg>
+
+        <!-- Nó Central -->
+        <button type="button" id="core-node" class="core-node glass-panel" aria-label="Núcleo Cérebro de Operação - Ver guia geral">
+          <div class="core-node__rings" aria-hidden="true">
+            <span></span>
+            <span></span>
+          </div>
+          <div class="core-node__content">
+            <span class="core-node__kicker">NÚCLEO CENTRAL</span>
+            <h2 class="core-node__title">Cérebro de Operação</h2>
+            <div class="core-node__status">
+              <span class="status-dot"></span>
+              <span>Online • 4 Projetos</span>
+            </div>
+            <div class="core-node__backup">
+              Backup: <span id="core-backup-date" class="mono">--/--/----</span>
+            </div>
+          </div>
+        </button>
+
+        <!-- Os nós dos projetos serão renderizados via script.js -->
+        <div id="project-nodes-layer" class="project-nodes-layer"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- BACKDROP + PAINEL LATERAL / MODAL DE DETALHES -->
+  <div id="drawer-backdrop" class="drawer-backdrop hidden" aria-hidden="true"></div>
+  <aside id="detail-drawer" class="detail-drawer glass-panel hidden" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+    <div class="drawer-header">
+      <div>
+        <span id="drawer-category" class="badge-pill">PROJETO</span>
+        <h2 id="drawer-title" class="drawer-title">Título</h2>
+      </div>
+      <button type="button" id="close-drawer-btn" class="close-btn" aria-label="Fechar painel">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <div id="drawer-body" class="drawer-body">
+      <!-- Conteúdo injetado dinamicamente pelo script.js -->
+    </div>
+  </aside>
+
+  <script src="script.js"></script>
+</body>
+</html>

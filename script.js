@@ -1,0 +1,433 @@
+// ============================================================================
+// CÉREBRO DE OPERAÇÃO — Painel Central
+// IMPORTANTE: Não armazene senhas em texto puro, tokens de API ou chaves
+// privadas neste arquivo. O GitHub Pages é público.
+// ============================================================================
+
+// Hash SHA-256 da senha de acesso (padrão inicial: "Cerebro@2026")
+const AUTH_HASH = "890ac1f9b3a7cd8bc1f02f3a2e3a8b35af6adc824379132234b1f48ae7fa8200";
+const SESSION_KEY = "cerebro_unlocked";
+const BACKUP_DATE_KEY = "cerebro_last_backup";
+const CHECKLIST_KEY = "cerebro_backup_checklist";
+
+// Data padrão do último backup (pode ser atualizada pelo botão ↻ no painel)
+const DEFAULT_BACKUP_DATE = "2026-12-28";
+
+// Catálogo dos projetos mapeados em BRAIN
+const PROJECTS = [
+  {
+    id: "rotina-spa",
+    slot: "top-left",
+    icon: "⚖️",
+    category: "Jurídico & Automação",
+    title: "Rotina SPA",
+    folder: "ROTINA SPA",
+    description:
+      "Sistema de gestão de prazos e rotinas jurídicas (GAP/SPA Prefeitura), com automação em PowerShell, extração de planilhas, formatação de minutas e painel web publicado.",
+    stack: ["PowerShell", "JSON", "VBScript", "Firebase", "GitHub Pages"],
+    siteUrl: "https://raquelsilvaadvogada-design.github.io/painel-gap/",
+    repoUrl: "https://github.com/raquelsilvaadvogada-design/painel-gap",
+    restoreSteps: [
+      "Restaure a pasta BRAIN\\ROTINA SPA completa a partir do backup no Google Drive.",
+      "Verifique se o Git e o PowerShell estão instalados e execute Set-ExecutionPolicy RemoteSigned -Scope CurrentUser.",
+      "Confira se os caminhos da pasta iCloudDrive\\PEÇAS ESTÁGIO e scripts em ROTINA SPA\\scripts\\ batem com o novo PC.",
+      "Para publicar atualizações do painel, rode gerar-painel.ps1 dentro de ROTINA SPA."
+    ],
+    backupChecklist: [
+      "Arquivos JSON locais: dados.json, controle.json e status.json",
+      "Configuração local: firebase-config.json e painel-senha.dat",
+      "Planilha matriz PRAZOS - GAP.xlsx e pasta modelos-base/",
+      "Pasta processos/ e arquivados/"
+    ]
+  },
+  {
+    id: "estudio-raquel",
+    slot: "top-right",
+    icon: "📚",
+    category: "Estudos & PWA",
+    title: "Estúdio da Raquel",
+    folder: "estudio-raquel",
+    description:
+      "Aplicativo web progressivo (PWA) para estudos de Procuradorias e Inglês, com flashcards, questões, lei seca, súmulas, gráficos (Chart.js) e sincronização via Firestore.",
+    stack: ["HTML5", "CSS3", "JavaScript", "PWA", "Chart.js", "Firestore"],
+    siteUrl: "https://raquelsilvaadvogada-design.github.io/estudio-raquel/",
+    repoUrl: "https://github.com/raquelsilvaadvogada-design/estudio-raquel",
+    restoreSteps: [
+      "Clone o repositório: git clone https://github.com/raquelsilvaadvogada-design/estudio-raquel.git",
+      "Abra index.html com Live Server ou publique diretamente via GitHub Pages (branch main).",
+      "Caso configure um novo projeto Firebase, atualize as credenciais públicas de cliente no painel do app."
+    ],
+    backupChecklist: [
+      "Bases de estudo em JSON (flashcards, questoes, leiseca, sumulas, reading)",
+      "Exportação periódica do progresso armazenado no Firestore / navegador",
+      "Regras de segurança do Firestore no Console do Firebase"
+    ]
+  },
+  {
+    id: "delicias-eudete",
+    slot: "bottom-left",
+    icon: "🍰",
+    category: "Cardápio Digital",
+    title: "Delícias da Eudete",
+    folder: "delicias-da-eudete",
+    description:
+      "Cardápio digital responsivo para a confeitaria artesanal Delícias da Eudete (Ilhéus - BA), com vitrine de produtos, galeria de fotos e pedidos rápidos.",
+    stack: ["HTML5", "CSS3", "JavaScript", "GitHub Pages"],
+    siteUrl: "https://queldiscilheus-ops.github.io/cardapio-delicias-da-eudete/",
+    repoUrl: "https://github.com/queldiscilheus-ops/cardapio-delicias-da-eudete",
+    restoreSteps: [
+      "Clone o repositório: git clone https://github.com/queldiscilheus-ops/cardapio-delicias-da-eudete.git",
+      "Para testar localmente, basta abrir index.html no navegador ou usar Live Server.",
+      "Qualquer alteração enviada para a branch main atualiza automaticamente o GitHub Pages."
+    ],
+    backupChecklist: [
+      "Pasta FOTOS/ com imagens originais em alta resolução",
+      "Textos de preços e descrições sazonais caso tenha rascunhos fora do Git"
+    ]
+  },
+  {
+    id: "atelie-som-e-fe",
+    slot: "bottom-right",
+    icon: "🎵",
+    category: "Educação Musical",
+    title: "Ateliê Som & Fé",
+    folder: "atelie-som-e-fe",
+    description:
+      "Plataforma interativa de atividades musicais e histórias bíblicas infantis com módulos dedicados (figuras rítmicas, som e silêncio, Natal, Páscoa e Jonas).",
+    stack: ["HTML5", "CSS3", "JavaScript", "Módulos Estáticos"],
+    siteUrl: "https://raquelsilvaadvogada-design.github.io/atelie-som-e-fe/",
+    repoUrl: "https://github.com/raquelsilvaadvogada-design/atelie-som-e-fe",
+    restoreSteps: [
+      "Clone o repositório: git clone https://github.com/raquelsilvaadvogada-design/atelie-som-e-fe.git",
+      "Abra index.html (que redireciona para ./painel/) usando um servidor local ou GitHub Pages.",
+      "Edite os módulos individuais nas subpastas (natal/, pascoa/, figuras-ritmicas/, etc.)."
+    ],
+    backupChecklist: [
+      "Arquivos de áudio, ilustrações ou PDFs originais não versionados no Git",
+      "Rascunhos de novos módulos didáticos"
+    ]
+  }
+];
+
+// Elementos DOM
+const lockScreen = document.getElementById("lock-screen");
+const appShell = document.getElementById("app-shell");
+const lockForm = document.getElementById("lock-form");
+const lockCard = document.querySelector(".lock-card");
+const passwordInput = document.getElementById("password-input");
+const togglePasswordBtn = document.getElementById("toggle-password");
+const lockError = document.getElementById("lock-error");
+const lockBtn = document.getElementById("lock-btn");
+
+const topbarBackupDate = document.getElementById("topbar-backup-date");
+const coreBackupDate = document.getElementById("core-backup-date");
+const updateBackupBtn = document.getElementById("update-backup-btn");
+
+const neuralStage = document.getElementById("neural-stage");
+const neuralSvg = document.getElementById("neural-svg");
+const coreNode = document.getElementById("core-node");
+const projectNodesLayer = document.getElementById("project-nodes-layer");
+
+const drawerBackdrop = document.getElementById("drawer-backdrop");
+const detailDrawer = document.getElementById("detail-drawer");
+const closeDrawerBtn = document.getElementById("close-drawer-btn");
+const drawerCategory = document.getElementById("drawer-category");
+const drawerTitle = document.getElementById("drawer-title");
+const drawerBody = document.getElementById("drawer-body");
+
+// ==================== UTILITÁRIOS DE CRIPTOGRAFIA ====================
+async function sha256Hex(text) {
+  const data = new TextEncoder().encode(text);
+  const hashBuffer = await crypto.subtle.digest("SHA-256", data);
+  return Array.from(new Uint8Array(hashBuffer))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+// ==================== AUTENTICAÇÃO E SESSÃO ====================
+function unlockApp() {
+  sessionStorage.setItem(SESSION_KEY, "1");
+  lockScreen.classList.add("hidden");
+  appShell.classList.remove("hidden");
+  renderBackupDate();
+  renderProjectNodes();
+  requestAnimationFrame(drawNeuralConnections);
+}
+
+function lockApp() {
+  sessionStorage.removeItem(SESSION_KEY);
+  closeDrawer();
+  passwordInput.value = "";
+  lockError.textContent = "";
+  appShell.classList.add("hidden");
+  lockScreen.classList.remove("hidden");
+  passwordInput.focus();
+}
+
+lockForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  lockError.textContent = "";
+  const candidate = passwordInput.value;
+  if (!candidate) return;
+
+  const digest = await sha256Hex(candidate);
+  if (digest === AUTH_HASH) {
+    unlockApp();
+  } else {
+    lockError.textContent = "Chave incorreta. Tente novamente.";
+    lockCard.classList.remove("shake");
+    void lockCard.offsetWidth;
+    lockCard.classList.add("shake");
+    passwordInput.select();
+  }
+});
+
+togglePasswordBtn.addEventListener("click", () => {
+  const isPwd = passwordInput.type === "password";
+  passwordInput.type = isPwd ? "text" : "password";
+});
+
+lockBtn.addEventListener("click", lockApp);
+
+// ==================== DATA DE BACKUP ====================
+function formatDateBr(isoDate) {
+  const parts = isoDate.split("-");
+  if (parts.length !== 3) return isoDate;
+  return `${parts[2]}/${parts[1]}/${parts[0]}`;
+}
+
+function renderBackupDate() {
+  const saved = localStorage.getItem(BACKUP_DATE_KEY) || DEFAULT_BACKUP_DATE;
+  const formatted = formatDateBr(saved);
+  topbarBackupDate.textContent = formatted;
+  coreBackupDate.textContent = formatted;
+}
+
+updateBackupBtn.addEventListener("click", () => {
+  const today = new Date();
+  const iso = today.toISOString().slice(0, 10);
+  localStorage.setItem(BACKUP_DATE_KEY, iso);
+  renderBackupDate();
+});
+
+// ==================== RENDERIZAÇÃO DOS NÓS ====================
+function renderProjectNodes() {
+  projectNodesLayer.innerHTML = "";
+  PROJECTS.forEach((proj) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "project-node glass-panel";
+    btn.dataset.slot = proj.slot;
+    btn.dataset.id = proj.id;
+    btn.innerHTML = `
+      <div class="project-node__top">
+        <span class="project-node__icon" aria-hidden="true">${proj.icon}</span>
+        <span class="project-node__tag">${proj.category}</span>
+      </div>
+      <h3 class="project-node__title">${proj.title}</h3>
+      <p class="project-node__desc">${proj.description}</p>
+      <div class="project-node__footer">
+        <span class="mono">${proj.folder}/</span>
+        <span>Abrir detalhes →</span>
+      </div>
+    `;
+    btn.addEventListener("click", () => openProjectDrawer(proj));
+    projectNodesLayer.appendChild(btn);
+  });
+}
+
+// ==================== CONEXÕES SVG DINÂMICAS ====================
+function drawNeuralConnections() {
+  if (appShell.classList.contains("hidden")) return;
+
+  const stageRect = neuralStage.getBoundingClientRect();
+  neuralSvg.setAttribute("viewBox", `0 0 ${stageRect.width} ${stageRect.height}`);
+  neuralSvg.innerHTML = `
+    <defs>
+      <linearGradient id="neuralGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#2dd4bf" stop-opacity="0.75" />
+        <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.55" />
+      </linearGradient>
+    </defs>
+  `;
+
+  // Em telas muito pequenas (empilhado), desenha conectores verticais simples ou oculta curvas radiais
+  const coreRect = coreNode.getBoundingClientRect();
+  const cx = coreRect.left - stageRect.left + coreRect.width / 2;
+  const cy = coreRect.top - stageRect.top + coreRect.height / 2;
+
+  const nodes = projectNodesLayer.querySelectorAll(".project-node");
+  nodes.forEach((node, idx) => {
+    const nr = node.getBoundingClientRect();
+    const nx = nr.left - stageRect.left + nr.width / 2;
+    const ny = nr.top - stageRect.top + nr.height / 2;
+
+    const dx = (nx - cx) * 0.45;
+    const d = `M ${cx} ${cy} C ${cx + dx} ${cy}, ${nx - dx} ${ny}, ${nx} ${ny}`;
+
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", d);
+    path.setAttribute("fill", "none");
+    path.setAttribute("stroke", "url(#neuralGrad)");
+    path.setAttribute("stroke-width", "1.75");
+    path.setAttribute("stroke-dasharray", "6 5");
+    neuralSvg.appendChild(path);
+
+    // Ponto luminoso viajando pela conexão
+    const pulse = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    pulse.setAttribute("r", "3.2");
+    pulse.setAttribute("fill", "#5eead4");
+
+    const anim = document.createElementNS("http://www.w3.org/2000/svg", "animateMotion");
+    anim.setAttribute("dur", `${3.2 + idx * 0.55}s`);
+    anim.setAttribute("repeatCount", "indefinite");
+    anim.setAttribute("path", d);
+    pulse.appendChild(anim);
+    neuralSvg.appendChild(pulse);
+  });
+}
+
+window.addEventListener("resize", () => {
+  requestAnimationFrame(drawNeuralConnections);
+});
+
+// ==================== DRAWER DE DETALHES ====================
+function getChecklistState() {
+  try {
+    return JSON.parse(localStorage.getItem(CHECKLIST_KEY) || "{}");
+  } catch {
+    return {};
+  }
+}
+
+function saveChecklistState(state) {
+  localStorage.setItem(CHECKLIST_KEY, JSON.stringify(state));
+}
+
+function openProjectDrawer(proj) {
+  drawerCategory.textContent = proj.category;
+  drawerTitle.textContent = `${proj.icon} ${proj.title}`;
+
+  const checklistState = getChecklistState();
+
+  drawerBody.innerHTML = `
+    <section class="drawer-section">
+      <h3>Descrição &amp; Stack</h3>
+      <p>${proj.description}</p>
+      <div class="stack-list">
+        ${proj.stack.map((tech) => `<span class="stack-chip">${tech}</span>`).join("")}
+      </div>
+    </section>
+
+    <section class="drawer-section">
+      <h3>Links do Projeto</h3>
+      <div class="drawer-actions">
+        <a href="${proj.siteUrl}" target="_blank" rel="noopener noreferrer" class="btn-primary">
+          Abrir Site (Pages)
+        </a>
+        <a href="${proj.repoUrl}" target="_blank" rel="noopener noreferrer" class="btn-ghost">
+          Repositório GitHub
+        </a>
+      </div>
+    </section>
+
+    <section class="drawer-section">
+      <h3>Como Rodar / Restaurar em Outro PC</h3>
+      <ol class="restore-steps">
+        ${proj.restoreSteps.map((step) => `<li>${step}</li>`).join("")}
+      </ol>
+    </section>
+
+    <section class="drawer-section">
+      <h3>Checklist de Backup (Fora do GitHub)</h3>
+      <div class="checklist">
+        ${proj.backupChecklist
+          .map((item, i) => {
+            const key = `${proj.id}_${i}`;
+            const checked = Boolean(checklistState[key]);
+            return `
+              <label class="check-item ${checked ? "checked" : ""}">
+                <input type="checkbox" data-check-key="${key}" ${checked ? "checked" : ""} />
+                <span>${item}</span>
+              </label>
+            `;
+          })
+          .join("")}
+      </div>
+    </section>
+  `;
+
+  drawerBody.querySelectorAll("input[type='checkbox']").forEach((checkbox) => {
+    checkbox.addEventListener("change", (e) => {
+      const state = getChecklistState();
+      const key = e.target.dataset.checkKey;
+      state[key] = e.target.checked;
+      saveChecklistState(state);
+      e.target.closest(".check-item").classList.toggle("checked", e.target.checked);
+    });
+  });
+
+  showDrawer();
+}
+
+function openCoreDrawer() {
+  drawerCategory.textContent = "NÚCLEO CENTRAL";
+  drawerTitle.textContent = "🧠 Cérebro de Operação";
+
+  drawerBody.innerHTML = `
+    <section class="drawer-section">
+      <h3>Visão Geral do Ecossistema</h3>
+      <p>
+        Este painel centraliza links, documentação de restauração e checklists de backup dos
+        <strong>${PROJECTS.length} projetos</strong> reunidos na pasta <span class="mono">BRAIN</span>.
+        Nenhum código pesado ou credencial sensível fica armazenado aqui.
+      </p>
+    </section>
+
+    <section class="drawer-section">
+      <h3>Rotina de Backup na Nuvem</h3>
+      <ol class="restore-steps">
+        <li>Na raiz da pasta <span class="mono">BRAIN</span>, dê dois cliques em <span class="mono">INICIAR-BACKUP.bat</span>.</li>
+        <li>Escolha <strong>[1] Backup COMPLETO</strong> ou <strong>[2] Backup INDIVIDUAL</strong>.</li>
+        <li>O arquivo <span class="mono">Backup-BRAIN-AAAA-MM-DD.zip</span> ignora pastas pesadas como <span class="mono">node_modules</span> e <span class="mono">.git</span>.</li>
+        <li>Envie ou sincronize o <span class="mono">.zip</span> gerado para o seu <strong>Google Drive</strong> e clique em <strong>↻</strong> no topo para registrar a data.</li>
+      </ol>
+    </section>
+
+    <section class="drawer-section">
+      <h3>Restauração Completa em Novo PC</h3>
+      <ol class="restore-steps">
+        <li>Baixe o último <span class="mono">Backup-BRAIN-AAAA-MM-DD.zip</span> do Google Drive e extraia na Área de Trabalho.</li>
+        <li>Instale Git, PowerShell / VS Code conforme necessidade de cada projeto.</li>
+        <li>Abra cada projeto clicando nos nós ao redor para seguir seu guia específico.</li>
+      </ol>
+    </section>
+  `;
+
+  showDrawer();
+}
+
+function showDrawer() {
+  drawerBackdrop.classList.remove("hidden");
+  detailDrawer.classList.remove("hidden");
+  closeDrawerBtn.focus();
+}
+
+function closeDrawer() {
+  drawerBackdrop.classList.add("hidden");
+  detailDrawer.classList.add("hidden");
+}
+
+coreNode.addEventListener("click", openCoreDrawer);
+closeDrawerBtn.addEventListener("click", closeDrawer);
+drawerBackdrop.addEventListener("click", closeDrawer);
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !detailDrawer.classList.contains("hidden")) {
+    closeDrawer();
+  }
+});
+
+// ==================== INICIALIZAÇÃO ====================
+if (sessionStorage.getItem(SESSION_KEY) === "1") {
+  unlockApp();
+}
