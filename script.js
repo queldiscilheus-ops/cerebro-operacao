@@ -173,7 +173,7 @@ function unlockApp() {
   appShell.classList.remove("hidden");
   renderBackupDate();
   renderProjectNodes();
-  requestAnimationFrame(drawNeuralConnections);
+  requestAnimationFrame(desenharConexoes);
 }
 
 function lockApp() {
@@ -256,43 +256,64 @@ function renderProjectNodes() {
     btn.addEventListener("click", () => openProjectDrawer(proj));
     projectNodesLayer.appendChild(btn);
   });
+  requestAnimationFrame(desenharConexoes);
 }
 
 // ==================== CONEXÕES SVG DINÂMICAS ====================
-function drawNeuralConnections() {
+function desenharConexoes() {
   if (appShell.classList.contains("hidden")) return;
 
   const stageRect = neuralStage.getBoundingClientRect();
+  if (stageRect.width === 0 || stageRect.height === 0) return;
+
   neuralSvg.setAttribute("viewBox", `0 0 ${stageRect.width} ${stageRect.height}`);
   neuralSvg.innerHTML = `
     <defs>
-      <linearGradient id="neuralGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#2dd4bf" stop-opacity="0.75" />
-        <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.55" />
+      <linearGradient id="neuralGrad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${stageRect.width}" y2="${stageRect.height}">
+        <stop offset="0%" stop-color="#2dd4bf" stop-opacity="0.8" />
+        <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.65" />
       </linearGradient>
     </defs>
   `;
 
-  // Em telas muito pequenas (empilhado), desenha conectores verticais simples ou oculta curvas radiais
   const coreRect = coreNode.getBoundingClientRect();
   const cx = coreRect.left - stageRect.left + coreRect.width / 2;
   const cy = coreRect.top - stageRect.top + coreRect.height / 2;
+  const coreRadius = coreRect.width / 2;
 
-  const nodes = projectNodesLayer.querySelectorAll(".project-node");
+  const nodes = Array.from(projectNodesLayer.querySelectorAll(".project-node"))
+    .filter((node) => node.offsetParent !== null);
+
   nodes.forEach((node, idx) => {
     const nr = node.getBoundingClientRect();
     const nx = nr.left - stageRect.left + nr.width / 2;
     const ny = nr.top - stageRect.top + nr.height / 2;
 
-    let d;
-    if (node.dataset.slot === "bottom-center") {
-      const startY = coreRect.bottom - stageRect.top;
-      const endY = nr.top - stageRect.top;
-      d = `M ${cx} ${startY} L ${nx} ${endY}`;
-    } else {
-      const dx = (nx - cx) * 0.45;
-      d = `M ${cx} ${cy} C ${cx + dx} ${cy}, ${nx - dx} ${ny}, ${nx} ${ny}`;
-    }
+    const dx = nx - cx;
+    const dy = ny - cy;
+    const theta = Math.atan2(dy, dx);
+
+    // Ponto de saída na borda do círculo central
+    const startX = cx + Math.cos(theta) * coreRadius;
+    const startY = cy + Math.sin(theta) * coreRadius;
+
+    // Ponto de chegada na borda mais próxima do card
+    const hw = nr.width / 2;
+    const hh = nr.height / 2;
+    const tx = Math.abs(dx) > 0.001 ? hw / Math.abs(dx) : Infinity;
+    const ty = Math.abs(dy) > 0.001 ? hh / Math.abs(dy) : Infinity;
+    const t = Math.min(tx, ty);
+    const endX = nx - dx * t;
+    const endY = ny - dy * t;
+
+    const spanX = endX - startX;
+    const spanY = endY - startY;
+    const c1x = startX + spanX * 0.45;
+    const c1y = startY + (Math.abs(spanX) < 12 ? spanY * 0.35 : 0);
+    const c2x = endX - spanX * 0.45;
+    const c2y = endY - (Math.abs(spanX) < 12 ? spanY * 0.35 : 0);
+
+    const d = `M ${startX.toFixed(1)} ${startY.toFixed(1)} C ${c1x.toFixed(1)} ${c1y.toFixed(1)}, ${c2x.toFixed(1)} ${c2y.toFixed(1)}, ${endX.toFixed(1)} ${endY.toFixed(1)}`;
 
     const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
     path.setAttribute("d", d);
@@ -301,6 +322,15 @@ function drawNeuralConnections() {
     path.setAttribute("stroke-width", "1.75");
     path.setAttribute("stroke-dasharray", "6 5");
     neuralSvg.appendChild(path);
+
+    // Pontinho de conexão na borda do card
+    const anchor = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    anchor.setAttribute("cx", endX.toFixed(1));
+    anchor.setAttribute("cy", endY.toFixed(1));
+    anchor.setAttribute("r", "3.5");
+    anchor.setAttribute("fill", "#38bdf8");
+    anchor.setAttribute("opacity", "0.85");
+    neuralSvg.appendChild(anchor);
 
     // Ponto luminoso viajando pela conexão
     const pulse = document.createElementNS("http://www.w3.org/2000/svg", "circle");
@@ -316,9 +346,17 @@ function drawNeuralConnections() {
   });
 }
 
-window.addEventListener("resize", () => {
-  requestAnimationFrame(drawNeuralConnections);
+window.addEventListener("load", () => {
+  requestAnimationFrame(desenharConexoes);
 });
+
+window.addEventListener("resize", () => {
+  requestAnimationFrame(desenharConexoes);
+});
+
+new MutationObserver(() => {
+  requestAnimationFrame(desenharConexoes);
+}).observe(projectNodesLayer, { childList: true });
 
 // ==================== DRAWER DE DETALHES ====================
 function getChecklistState() {
