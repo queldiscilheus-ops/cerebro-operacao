@@ -106,6 +106,28 @@ const PROJECTS = [
       "Arquivos de áudio, ilustrações ou PDFs originais não versionados no Git",
       "Rascunhos de novos módulos didáticos"
     ]
+  },
+  {
+    id: "financas-raquel-pedro",
+    slot: "bottom-center",
+    icon: "💰",
+    category: "Finanças Pessoais",
+    title: "Finanças Raquel e Pedro",
+    folder: "financas-raquel-pedro",
+    description:
+      "Painel financeiro familiar com controle de Potes (Nubank/CDI), divisão de salários + VA, checklist de contas dia 10, faturas por categoria e backup em JSON.",
+    stack: ["HTML5", "CSS3", "JavaScript", "localStorage", "GitHub Pages"],
+    siteUrl: "https://queldiscilheus-ops.github.io/financas-raquel-pedro/",
+    repoUrl: "https://github.com/queldiscilheus-ops/financas-raquel-pedro",
+    restoreSteps: [
+      "Clone o repositório: git clone https://github.com/queldiscilheus-ops/financas-raquel-pedro.git",
+      "Abra index.html diretamente no navegador ou publique via GitHub Pages (branch main).",
+      "Importe o último arquivo .json exportado na aba Backup / JSON do Mês para restaurar os lançamentos."
+    ],
+    backupChecklist: [
+      "Arquivo .json exportado pela aba Backup / JSON do Mês (dados salvos no localStorage do navegador)",
+      "Pasta BRAIN\\financas-raquel-pedro incluída no backup completo"
+    ]
   }
 ];
 

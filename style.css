@@ -528,6 +528,7 @@ html, body {
 .project-node[data-slot="top-right"]   { top: 24px;    right: 24px; }
 .project-node[data-slot="bottom-left"] { bottom: 24px; left: 24px; }
 .project-node[data-slot="bottom-right"]{ bottom: 24px; right: 24px; }
+.project-node[data-slot="bottom-center"]{ bottom: 16px; left: 50%; transform: translateX(-50%); }
 
 .project-node__top {
   display: flex;
