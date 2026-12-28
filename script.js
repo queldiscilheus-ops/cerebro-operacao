@@ -4,8 +4,8 @@
 // privadas neste arquivo. O GitHub Pages é público.
 // ============================================================================
 
-// Hash SHA-256 da senha de acesso (padrão inicial: "Cerebro@2026")
-const AUTH_HASH = "890ac1f9b3a7cd8bc1f02f3a2e3a8b35af6adc824379132234b1f48ae7fa8200";
+// Hash SHA-256 da senha de acesso (personalizado)
+const AUTH_HASH = "0fca154f2251f7a9caf50d8d71e0905837bb5c73365176e4447c8ecec14c6c62";
 const SESSION_KEY = "cerebro_unlocked";
 const BACKUP_DATE_KEY = "cerebro_last_backup";
 const CHECKLIST_KEY = "cerebro_backup_checklist";
