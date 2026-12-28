@@ -5,7 +5,7 @@
 // ============================================================================
 
 // Hash SHA-256 da senha de acesso (personalizado)
-const AUTH_HASH = "0fca154f2251f7a9caf50d8d71e0905837bb5c73365176e4447c8ecec14c6c62";
+const AUTH_HASH = "1a415dabe2ec6d03f7ecc6d64ad37b917673f90216800b856e76eec950d3638d";
 const SESSION_KEY = "cerebro_unlocked";
 const BACKUP_DATE_KEY = "cerebro_last_backup";
 const CHECKLIST_KEY = "cerebro_backup_checklist";
