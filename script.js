@@ -48,7 +48,7 @@ const PROJECTS = [
     title: "Estúdio da Raquel",
     folder: "estudio-raquel",
     description:
-      "Aplicativo web progressivo (PWA) para estudos de Procuradorias e Inglês, com flashcards, questões (rodízio de 30 dias e mescla intercalada em round-robin na aba Todas), lei seca, súmulas, gráficos (Chart.js) e sincronização via Firestore (atualizado em 31/12/2026).",
+      "Aplicativo web progressivo (PWA) para estudos de Procuradorias e Inglês, com flashcards, questões (remoção automática após resposta, trava de 30 dias e mescla round-robin na aba Todas), lei seca, súmulas com rodízio de lidas por rodada, áudio em inglês lento (0.55x) com rodízio de ouvidos, gráficos (Chart.js), Spotify/Pomodoro/mascotes e sincronização via Firestore (revisado e publicado em 31/12/2026).",
     stack: ["HTML5", "CSS3", "JavaScript", "PWA", "Chart.js", "Firestore"],
     siteUrl: "https://raquelsilvaadvogada-design.github.io/estudio-raquel/",
     repoUrl: "https://github.com/raquelsilvaadvogada-design/estudio-raquel",
