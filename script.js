@@ -115,7 +115,7 @@ const PROJECTS = [
     title: "Finanças Raquel e Pedro",
     folder: "financas-raquel-pedro",
     description:
-      "Painel financeiro familiar com Potes editáveis (nome, valor R$ e cor), máscara automática de moeda, 2 abas panorâmicas, Notas do Mês, salários + VA, checklist dia 10, faturas e backup/formatação JSON (atualizado em 31/12/2026).",
+      "Painel financeiro familiar com Potes editáveis, entradas e salários separados por mês (Raquel, Pedro Santa Casa/Unimed e extras), VA + Débito Alimentação editáveis com recálculo em tempo real, checklist dia 10, faturas e importação JSON (atualizado em 31/12/2026).",
     stack: ["HTML5", "CSS3", "JavaScript", "localStorage", "GitHub Pages"],
     siteUrl: "https://queldiscilheus-ops.github.io/financas-raquel-pedro/",
     repoUrl: "https://github.com/queldiscilheus-ops/financas-raquel-pedro",
