@@ -95,7 +95,7 @@ const PROJECTS = [
     description:
       "Plataforma interativa de atividades musicais e histórias bíblicas infantis com módulos dedicados (figuras rítmicas, som e silêncio, Natal, Páscoa e Jonas).",
     stack: ["HTML5", "CSS3", "JavaScript", "Módulos Estáticos"],
-    siteUrl: "https://raquelsilvaadvogada-design.github.io/atelie-som-e-fe/",
+    siteUrl: "https://raquelsilvaadvogada-design.github.io/atelie-som-e-fe/painel/",
     repoUrl: "https://github.com/raquelsilvaadvogada-design/atelie-som-e-fe",
     restoreSteps: [
       "Clone o repositório: git clone https://github.com/raquelsilvaadvogada-design/atelie-som-e-fe.git",
